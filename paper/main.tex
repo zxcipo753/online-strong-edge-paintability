@@ -1,0 +1,603 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,textwidth=6.15in,textheight=8.95in,centering,headheight=14pt,headsep=14pt,footskip=25pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,lmodern,microtype}
+\usepackage{tikz,fancyhdr}
+\makeatletter
+\renewcommand{\@maketitle}{\begin{center}
+  {\LARGE\@title\par}\vskip .9em
+  {\large\lineskip .4em\begin{tabular}[t]{c}\@author\end{tabular}\par}
+  \vskip .45em{\normalsize\@date\par}
+\end{center}\vskip .25em}
+\makeatother
+\usetikzlibrary{arrows.meta}
+\usepackage[font=small,labelfont=bf]{caption}
+\definecolor{ink}{HTML}{23485B}
+\definecolor{teal}{HTML}{22695E}
+\definecolor{ochre}{HTML}{90582B}
+\usepackage[colorlinks=true,allcolors=ink,bookmarksnumbered=true]{hyperref}
+\hypersetup{pdftitle={Online strong edge coloring of graphs},pdfauthor={Qian Peng and Peiwei Wu},
+pdfsubject={Strong edge paintability and induced matchings},
+pdfkeywords={strong edge coloring, paintability, induced matchings, Shearer's lemma}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\itshape Online strong edge coloring of graphs}
+\fancyhead[R]{\small Q. Peng and P. Wu}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\raggedbottom
+\setlength{\emergencystretch}{1.25em}
+\setlength{\parindent}{1.2em}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\spaint}{\chi'_{P,s}}
+\newcommand{\paint}{\chi_P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\ee}{\mathrm e}
+\newcommand{\hc}{\mathcal S}
+\newcommand{\bin}{\operatorname{Bin}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\step}[1]{\par\smallskip\noindent\textit{#1.}\enspace}
+\newcommand{\pub}[2]{\href{https://doi.org/#1}{#2}}
+\title{\bfseries Online strong edge coloring of graphs}
+\author{Qian Peng\thanks{Corresponding author. \href{mailto:qianpeng@student.unimelb.edu.au}{\texttt{qianpeng@student.unimelb.edu.au}}.
+ORCID \href{https://orcid.org/0009-0009-2486-2485}{0009-0009-2486-2485}.}
+\qquad Peiwei Wu\thanks{ORCID \href{https://orcid.org/0009-0008-3096-1669}{0009-0008-3096-1669}.}}
+\date{December 10, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+In the strong edge painting game, each new color can be offered to an arbitrary set of uncolored edges and must be used immediately on an induced matching. We prove that the strong edge paint number of a simple graph of maximum degree \(\Delta\) is at most \((2-c)\Delta^2\) for all sufficiently large \(\Delta\), with \(c=1/102{,}400{,}000\). For bipartite graphs the same bound holds with \(\Delta^2\) replaced by the product of the side degrees, uniformly in their ratio. The proof keeps track of the early offers at a fixed set of neighbors, obtaining a saving even when Lister separates nonadjacent pairs in time. For \(C_4\)-free graphs we obtain \((2+o(1))\Delta^2/\ln\Delta\), with order \(O_t(\Delta^2/\ln\Delta)\) when \(K_{t,t}\) is excluded. A tree example makes the coefficient two sharp for the scalar hard-core certificate used here. On bipartite independent-twin blow-ups the online bound attains the side-degree product asymptotically when the squared twin multiplicity grows faster than the logarithm of the largest base degree.
+\end{abstract}
+
+\smallskip
+{\small\noindent\textit{2020 Mathematics Subject Classification.} Primary 05C15. Secondary 05C70, 05D40.\par
+\noindent\textit{Keywords.} Strong edge coloring, paintability, induced matching, hard-core model.\par}
+
+\section{Strong color classes under adaptive offers}\label{sec:intro}
+Two edges \emph{conflict} if they meet or a third edge joins their endpoints. Thus a color class in a strong edge coloring is an induced matching. In the online game Lister offers a fresh color to a nonempty set of living edges. Painter uses it on an induced matching in that set and removes the painted edges. Lister wins if an edge remains alive after its \(k\)-th offer. The least winning budget for Painter is \(\spaint(G)=\paint(L(G)^2)\), where \(\paint\) denotes the vertex paint number of Schauz~\cite{schauz} and Zhu~\cite{zhu}. All graphs are finite and simple. All logarithms are natural.
+
+Write \(X=L(G)^2\) and \(\Delta=\Delta(G)\). A maximal independent reply on every offer charges each miss at a vertex of \(X\) to a distinct painted neighbor. This gives \(\spaint(G)\le 2\Delta(\Delta-1)+1\). The question is how to save a positive fraction of these charges when neither the next color nor the edges receiving it have been announced.
+
+\begin{theorem}[A saving below the greedy bound]\label{th:general}
+Put \(c=1/102{,}400{,}000\). For all sufficiently large \(\Delta\), every graph of maximum degree at most \(\Delta\) satisfies \(\spaint(G)\le(2-c)\Delta^2\).
+For a bipartite graph with maximum side degrees \(\Delta_A,\Delta_B\ge1\) and sufficiently large \(P=\Delta_A\Delta_B\), we have \(\spaint(G)\le(2-c)P\). More precisely,
+\[
+ \limsup_{\Delta\to\infty}\ \sup_{\Delta(G)\le\Delta}
+     \frac{\spaint(G)}{\Delta^2}\ \le\ 2-2^{-25},
+ \qquad
+ \limsup_{P\to\infty}\ \sup_{\Delta_A\Delta_B=P}
+     \frac{\spaint(G)}{P}\ \le\ 2-2^{-25},
+\]
+where the second supremum runs over bipartite graphs. The thresholds are independent of graph order and, in the bipartite assertion, of the aspect ratio.
+\end{theorem}
+
+Erd\H{o}s and Ne\v{s}et\v{r}il proposed \(5\Delta^2/4\) for the ordinary index~\cite[p.~81]{erdos}. Molloy and Reed~\cite{mr} obtained the first fixed saving below two. Bruhn and Joos~\cite{bj} sharpened their density estimate. Further ordinary improvements use sparse-neighborhood coloring~\cite{hjk}, local flag algebras~\cite{davey}, and random star forests, which give \(1.333168\Delta^2\)~\cite[Theorem~1.2]{wang}. Kang~\cite{kang} obtains \(1.5924\Delta^2\) for lists. For painting, the Brooks theorem of Hladk\'y, Kr\'al' and Schauz~\cite{hks} saves one mark at large degree, since the strong-clique bound of Lu, Qiao, Ying and Song~\cite{lqys} excludes the complete-graph exception. Bradshaw and Zeng~\cite{bz} save a fixed fraction at bounded chromatic number. Strong conflict graphs can have chromatic number of order \(\Delta^2\).
+
+\begin{theorem}[Early queries in sparse neighborhoods]\label{th:priority}
+Fix \(0<\sigma\le1\). For every integer \(D\ge D_0(\sigma)\), every graph \(H\) of maximum degree at most \(D\) in which each \(H[N(v)]\) has at most \((1-\sigma)\binom D2\) edges satisfies
+\[
+              \paint(H)\le\left\lceil(1-\sigma^5/65536)D\right\rceil .
+\]
+\end{theorem}
+
+\noindent\textit{Comparison with the companion theorem.}
+Our companion~\cite[Theorem~1]{reed} independently gives \(\paint(H)\le(1-2^{-32}\sigma^2)D\) under the same hypotheses. It therefore also implies a fixed saving for strong edge painting. Its quadratic dependence is stronger as \(\sigma\downarrow0\). On \([1/5,1/4]\) the ratio of the leading savings here and there is \(2^{16}\sigma^3>1\). Taking \(\sigma\uparrow1/4\) and converting from \(D\) to \(\Delta^2\) gives \(2^{-25}\) here and \(2^{-35}\) there.
+
+In \(K_{\Delta,\Delta}\) Lister can offer an edge together with its strong neighborhood, a clique of \(\Delta^2-1\) neighbors, and at most one neighbor can be painted. We give the \(n\) priority neighbors of a protected vertex early trials of bias \(p\), earning credit for a success off its clock or a pair of successes on it. Moving a query off the clock forfeits at most \(n\) pair opportunities of weight \(p^2\) and earns a single one of weight \(p\), leaving the positive coefficient \(p(1-pn)\) whatever times Lister chooses.
+
+\begin{theorem}[Excluded bicliques]\label{th:biclique}
+As \(\Delta\to\infty\), every \(C_4\)-free graph of maximum degree at most \(\Delta\) satisfies \(\spaint(G)\le(2+o(1))\Delta^2/\ln\Delta\).
+For each fixed \(t\ge2\), every \(K_{t,t}\)-free graph of maximum degree at most \(\Delta\) satisfies \(\spaint(G)=O_t(\Delta^2/\ln\Delta)\).
+\end{theorem}
+
+Mahdian~\cite{mahdian} proved the ordinary \(C_4\)-free bound with coefficient two. Bi, Bradshaw, Dhawan and Xu~\cite[Theorems~1.5, 1.7 and Section~3.1]{bbdx} obtain coefficient one for each fixed \(K_{t,t}\) in the offline setting, including prescribed lists by their list theorem. Our online argument uses the hard-core law on the current offer. Propositions~\ref{pr:clique} and~\ref{pr:tree} identify its limitations on two explicit families.
+
+For a graph \(F\), write \(F[I_t]\) for the graph obtained by replacing each vertex with \(t\) independent twins and each edge with a complete bipartite graph between its two sets of twins.
+\begin{theorem}[Bipartite twin blow-ups]\label{th:thick}
+If \(F\) is bipartite with maximum side degrees \(a\ge b\ge1\), then
+\[
+  \spaint(F[I_t])\le(1+o(1))ab\,t^2
+     =(1+o(1))\Delta_A(F[I_t])\Delta_B(F[I_t])
+  \qquad\text{as }t^2/\ln(2+a)\to\infty .
+\]
+The error is uniform in the order of \(F\) and in \(a/b\). The coefficient is attained on \(K_{b,a}[I_t]\).
+\end{theorem}
+
+Faudree, Gy\'arf\'as, Schelp and Tuza~\cite{fgst89,fgst90} proposed the ordinary bipartite bound \(\Delta^2\), and Brualdi and Quinn Massey~\cite{bqm} the side-degree product. Luo, Yu and Zhou~\cite{lyz} proved the fractional and asymptotic ordinary product bounds. For lists our companion~\cite{bip} gives a bounded-radius induced-matching sampler. We prove the marginal estimate needed here and transfer it to the painting game.
+
+\section{Early queries and the priority set}\label{sec:priority}
+Figure~\ref{fig:early} shows the two stages in the proof of Theorem~\ref{th:priority}. Fix a graph \(H\) as in the statement and let
+\[
+ \delta=\beta=\sigma/8,\qquad
+ \varepsilon=\sigma\delta^2\beta^2/16=\sigma^5/65536,\qquad
+ k=\lceil(1-\varepsilon)D\rceil,\qquad a=21/20,\quad b=6/5.
+\]
+All lower bounds on \(D\) in this section depend only on \(\sigma\).
+
+\step{Choosing the priority set}
+There is a set \(A\subseteq V(H)\) such that, writing \(S_v=A\cap N(v)\) and \(P_v\) for the number of unordered nonedges in \(S_v\),
+\begin{equation}\label{eq:priority}
+ |S_v|\le a\delta D\quad\text{for all }v,\qquad
+ P_v\ge (12/25)\sigma\delta^2D^2\quad\text{if }d(v)\ge k .
+\end{equation}
+Include vertices independently with probability \(\delta\). A binomial upper tail bounds the failure of the first inequality by \(\exp(-\Omega_\sigma(D))\). When \(d(v)\ge k\), its neighborhood has at least
+\(\binom k2-(1-\sigma)\binom D2\ge(\sigma-2\varepsilon)D^2/2-O(D)\) nonedges. Each is retained with probability \(\delta^2\), and \((\sigma-2\varepsilon)/2>12\sigma/25\). Changing one of at most \(D\) bits changes \(P_v\) by at most \(D\). The conditional-mean martingale therefore satisfies \(\Prob(P_v\le\E P_v-u)\le\exp(-2u^2/D^3)\) by the bounded-differences inequality. The gap \(u=\Omega_\sigma(D^2)\) gives the same exponential estimate. The combined bad event at \(v\) uses only neighbors' bits and depends on at most \(D^2\) other events. The symmetric local lemma gives~\eqref{eq:priority}. Equivalently, apply the independent-bit rounding at the end of this proof to the indicators of these bad events on \(H^2\). Their expectations initialize the strict region, and the rounded indicators must all be zero. Fix \(A\) for the rest of the game.
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,arr/.style={-{Stealth[length=4.4pt]},line width=.65pt,draw=ink},
+  frame/.style={draw=ink!55,rounded corners=2pt,align=center,inner sep=5pt},
+  coin/.style={circle,draw=teal,fill=teal!12,minimum size=13pt,inner sep=0pt}]
+\node[coin] (x) at (.45,1.80) {\(x\)};
+\node[coin] (y) at (1.48,1.80) {\(y\)};
+\node[circle,fill=ink,text=white,inner sep=2pt] (v) at (.96,.83) {\(v\)};
+\draw[ink] (x)--(v)--(y);
+\node at (.96,2.26) {\(A\cap N(v)\)};
+\node at (.96,.34) {\(v\in B\)};
+\node[frame,fill=teal!5,text width=2.95cm] (early) at (4.65,1.95) {Early query \(t_x<s\)\\ghost bits on \(A\)};
+\node[frame,fill=ochre!7,text width=2.95cm] (late) at (4.65,.30) {Late \(A\), then \(B\)\\greedy replies};
+\node[frame,text width=3.04cm] (credit) at (8.79,1.95) {Off clock, one hit\\On clock, two hits};
+\node[frame,text width=3.04cm] (risk) at (8.79,.30) {Loss probability\\at clock \(v\)};
+\node[frame,fill=ink!7,text width=2.48cm] (joint) at (12.47,1.17) {Round on \(H^4\)\\one legal reply};
+\draw[arr] (1.79,1.80)--(early.west);
+\draw[arr] (early.south)--(late.north);
+\draw[arr] (early.east)--(credit.west);
+\draw[arr] (credit.south)--(risk.north);
+\draw[arr] (risk.east)--(joint.south west);
+\end{tikzpicture}
+\caption{At the clock \(v\), the nonadjacent neighbors \(x,y\) can earn a joint credit. Only early trials enter the local loss probability. The late extensions protect \(A\) and can discharge further obligations. A bit shared by several clocks changes a clique of coordinates in \(H^4\).}\label{fig:early}
+\end{figure}
+
+\step{The reference reply}
+On a new offer draw independent Bernoulli bits of parameter \(p\) at every vertex of \(A\), including those unoffered or already painted. Set
+\begin{equation}\label{eq:cutoff}
+ p=\beta/D,\qquad s=k-\lceil a\delta D\rceil-1,\qquad
+             0<s<k,\quad k-s\le(11/10)\delta D .
+\end{equation}
+On its first \(s\) marks a priority vertex is \emph{early}. Paint every early marked vertex whose bit is one and all of whose neighbors in \(A\) have bit zero. Call this a clean success. These vertices are independent. Extend first among marked \(A\)-vertices that had already received \(s\) marks before this offer, then among marked vertices of \(B=V(H)\setminus A\), using a fixed greedy order for each extension. Ghost bits at vertices ineligible for an early paint still block their neighbors. The clean successes therefore use precisely the same local rule throughout play.
+
+Each late miss in \(A\) paints a distinct neighbor in \(A\). Since \(k-s>a\delta D\), every priority vertex is painted by its \(k\)-th mark if it receives that many. Each miss in \(B\) likewise paints a distinct neighbor, so a vertex of degree less than \(k\) is safe. We protect each remaining \(v\in B\) by considering its own clock.
+
+\step{One clock}
+Write \(S=S_v\), \(n=|S|\) and \(P=P_v\). A move marks the clock or leaves it unmarked, and specifies a set \(T\subseteq S\) of still eligible vertices to query. These decisions precede fresh bits. A vertex \(x\) retires upon its first clean success or its \(s\)-th query. Write \(t_x\) for its query count. Omit empty unmarked moves and stop on the \(k\)-th clock mark. There are at most \(k+ns\) moves. Give one credit on an unmarked move with a clean success, or on a marked move with at least two. Let \(Z\) count credits and \(U\) count vertices with \(t_x<s\) and no success at termination. A loss at \(v\) in the real game implies
+\begin{equation}\label{eq:bad}
+                         U\le D-k,\qquad Z\le D-k .
+\end{equation}
+Indeed, \(k\) distinct neighbors paid for the \(k\) misses. Every vertex counted by \(U\) is still living since it was never eligible for late painting. Each credit accounts for one further painted neighbor, on a different move or in addition to the one charged on that move. Both counts are thus bounded by \(d(v)-k\).
+
+\step{A tail bound for every local policy}
+Let \(R\) count all ones at queried vertices, including blocked ones. For \(m=|T|\) their conditional moment at \(\ln(8/7)\) is \((1+p/7)^m\le\exp(mp/7)\). There are at most \(ns\le a\delta D^2\) queries. Iterating the exponential bound with the realized query counts subtracted in the exponent, then applying Markov's inequality, gives
+\[
+ \Prob(R>b\beta\delta D)
+ \le \exp\{[a/7-b\ln(8/7)]\beta\delta D\}
+ \le \exp(-\beta\delta D/125).
+\]
+Here \(\ln(8/7)\ge 13/98\). All iterations may be padded by idle moves to the deterministic horizon.
+
+If \(T\) contains \(h\) nonedges, the conditional credit probability is at least \(0.9mp\) on an unmarked move and \(0.9hp^2\) on a marked move. For a prescribed single vertex, or for the two ends of a prescribed nonedge, require ones there and zeros on the rest of \(T\) and on all their other \(A\)-neighbors. There are at most \(3a\delta D\) zero requirements, of joint probability at least \(1-3a\delta\beta\ge0.9\). In each case the alternatives are disjoint. Let \(T_0\) count unmarked queries and \(Q\) sum \(h\) over marked moves. With \(L=0.9(pT_0+p^2Q)\),
+\begin{equation}\label{eq:credit-moment}
+                      \E\exp\{(1-\ee^{-1})L-Z\}\le1 .
+\end{equation}
+At each step of this nonnegative supermartingale, a zero-one credit \(I\) with conditional mean at least \(\ell\) satisfies \(\E[\ee^{-I}\mid\text{past, move}]\le\exp(-(1-\ee^{-1})\ell)\).
+
+On~\eqref{eq:bad} with \(R\le b\beta\delta D\), at most \(R+U\) vertices have made fewer than \(s\) queries. Of the \(nk\) incidences possible on marked moves, the number missing is at most
+\[
+ M=n(k-s)+(b\beta\delta+\varepsilon)Ds+T_0 .
+\]
+Each missing incidence destroys at most \(n\) pair opportunities on its move. Thus \(Q\ge kP-nM\). Using~\eqref{eq:priority} and~\eqref{eq:cutoff} gives
+\[
+\begin{aligned}
+ \frac{kP-n(M-T_0)}{D^3}
+ &\ge(1-\varepsilon)\frac{12}{25}\sigma\delta^2
+       -a\delta\big[(11/10)a\delta^2+b\beta\delta+\varepsilon\big]\\
+ &\ge (4/25)\sigma\delta^2 .
+\end{aligned}
+\]
+Indeed, after division by \(\sigma\delta^2\) the subtracted terms are at most \(11a^2/80+ab/8+a/8192\), and \(\varepsilon\le1/65536\). Substitution now yields
+\begin{equation}\label{eq:cancel}
+ L\ge 0.9p(1-pn)T_0+0.9(4/25)\sigma\delta^2\beta^2D
+     \ge 0.9p(1-pn)T_0+2\varepsilon D .
+\end{equation}
+Since \(pn\le a\delta\beta<1\), separating queries in time cannot decrease this lower bound. On~\eqref{eq:bad}, \(Z\le\varepsilon D\). Using \(1-\ee^{-1}\ge3/5\) in~\eqref{eq:credit-moment} shows that every adaptive local policy satisfies
+\begin{equation}\label{eq:tail}
+    \Prob\bigl(U\le D-k,\ Z\le D-k\bigr)
+       \le \exp(-\beta\delta D/125)+\exp(-\varepsilon D/5).
+\end{equation}
+
+\step{Choosing one reply for all clocks}
+The Bellman value \(x_v\) of a local state is the maximum probability of~\eqref{eq:bad} over continuations. The game is finite, and its terminal value is the indicator of~\eqref{eq:bad}. In the real game, discard a clock once its vertex is painted. For the current offer, project the queries and the clock mark at each living protected \(v\), and let \(Y_v\) be its provisional next value, computed before discarding any clocks. An idle projection leaves the value fixed. Since the local adversary could choose this move, \(\E Y_v\le x_v\). Late painting cannot remove a still-queryable neighbor. Thus actual successor values are obtained by decreasing provisional ones, and \(Y_v\) reads only the new independent bits within distance two of \(v\).
+
+We give the rounding argument, in the form also used for Theorem~\ref{th:thick}. On a graph \(J\) of coordinates put
+\[
+ Q_W(z)=\sum_{\substack{I\subseteq W\\I\ {\rm independent\ in}\ J}}
+                  (-1)^{|I|}\prod_{i\in I}z_i,\qquad
+ \hc_J=\{z\ge0: Q_W(z)>0\ \text{for every }W\subseteq V(J)\}.
+\]
+This is the strict Shearer region~\cite{shearer,ss}. For \(i\in W\), deletion gives
+\(Q_W=Q_{W-i}-z_iQ_{W\setminus N_J[i]}\). It follows that decreasing a coordinate preserves the region. If \(\Delta(J)\le d\), then \(\max z_i\le1/[4(d+1)]\) suffices. Indeed set \(u=1/[2(d+1)]\) and induct on \(|W|\) to get \(Q_W/Q_{W-i}\ge1-u\). Removing the at most \(d\) neighbors one at a time bounds \(Q_{W\setminus N_J[i]}/Q_{W-i}\le(1-u)^{-d}\), and \((1-u)^d\ge1-du\ge1/2\).
+
+Suppose each independent random input affects a clique of coordinates. Start from \(\E Y\in\hc_J\), reveal one input at a time and update the vector of conditional means. Only that clique can change, and \(Q_{V(J)}\) is affine on it. A supported outcome keeps the full polynomial at least as large as its previous value. The full polynomial stays positive on the segment joining the two mean vectors. At a first zero of an induced polynomial all induced polynomials would be nonnegative. Deletion then propagates that zero to each one-vertex superset, up to \(V(J)\), a contradiction. After all reveals the selected \(Y\) is in \(\hc_J\). This is the independent-variable rounding principle of Harvey, Srivastava and Vondr\'ak~\cite{hsv} applied at the present offer. Independent vertex tapes with continuous entries may be used as well: conditional means are bounded here, and an input has a realization attaining at least the mean of the affine polynomial.
+
+For the clocks, take the induced subgraph of \(H^4\) on the protected vertices. One bit can affect only clocks pairwise at distance at most four. The dependency degree is at most \((D+1)^4\), so~\eqref{eq:tail} initializes \(\hc_J\) for large \(D\), independently of \(|V(H)|\). On each offer round the provisional values and discard painted vertices. A loss would give its clock value one by~\eqref{eq:bad}, contrary to \(Q_{\{v\}}>0\). This proves Theorem~\ref{th:priority}.\hfill\(\square\)
+
+\section{Counting edges in a strong neighborhood}\label{sec:geometry}
+For every edge \(e\), the estimate of Bruhn and Joos~\cite[Lemma~4]{bj} is
+\begin{equation}\label{eq:bj}
+       |E(X[N_X(e)])|\le\tfrac32\Delta^4+5\Delta^3 .
+\end{equation}
+We count conflict witnesses with multiplicity. To reduce to the regular case, double the graph and join corresponding vertices of degree less than \(\Delta\). Repetition embeds \(G\) in a finite \(\Delta\)-regular graph and can only increase the neighborhood count. Fix \(e=uv\), set \(S=(N(u)\cup N(v))\setminus\{u,v\}\), \(s=|S|\le2(\Delta-1)\) and \(h=|E(G[S])|\). The set \(T=N_X(e)\) consists precisely of the edges meeting \(S\), so \(|T|=\Delta s-h\). Put \(Y=N(S)\setminus(S\cup\{u,v\})\). The number \(b\) of \(S,Y\)-edges satisfies
+\[
+ b=\Delta s-2h-2(\Delta-1).
+\]
+For \(y\in Y\) put \(q_y=|N(y)\cap S|\). For an unordered pair in \(S\) write \(c_{ij}=|N(i)\cap N(j)\cap Y|\), and let \(C\) count alternating four-cycles between \(S\) and \(Y\).
+
+For each \(f\in T\) choose an endpoint \(x\) of \(f\), a neighbor \(y\) of \(x\), and an edge \(g\) incident with \(y\). These \(2\Delta^2|T|\) choices witness all ordered conflicting pairs of distinct edges starting in \(T\). At least \(\Delta\Gamma\) choices end outside \(T\), where \(\Gamma=\sum_{y\in Y}q_y(\Delta-q_y)\): take \(x\in S\cap N(y)\), choose any \(f\) at \(x\) and take \(g\) from \(y\) to a vertex outside \(S\). Each alternating four-cycle gives one extra internal witness for each of its four ordered pairs of opposite edges. Such an ordered pair determines its alternating four-cycle uniquely. Consequently, for \(m=|E(X[T])|\),
+\[
+ 2m\le 2\Delta^2|T|-\Delta\Gamma-4C .
+\]
+Double counting gives \(2\sum c_{ij}=\sum_y q_y(q_y-1)=(\Delta-1)b-\Gamma\), and \(C=\sum\binom{c_{ij}}2\). Hence
+\[
+\begin{aligned}
+ 2m &\le 2\Delta^2(\Delta s-h)-\Delta(\Delta-1)b
+       +\sum_{i<j}\big[2(\Delta+1)c_{ij}-2c_{ij}^2\big]\\
+ &\le (\Delta^3+\Delta^2)s-2\Delta h+2\Delta(\Delta-1)^2
+                  +\tfrac12\binom{s}{2}(\Delta+1)^2 .
+\end{aligned}
+\]
+The first term on the last line is at most \(2\Delta^4\) and the last is at most \((\Delta-1)^2(\Delta+1)^2\). This gives~\eqref{eq:bj}.
+
+\step{Balancing the two shores}
+If a bipartite \(G\) has side maximum degrees \(a_0=\Delta_A,\ b_0=\Delta_B\), put \(P=a_0b_0\). Replace each vertex on the first shore by \(t a_0\) twins and each on the second by \(t b_0\) twins. As in Figure~\ref{fig:hosts}(b), the new maximum degree is \(tP\), and each old edge becomes a clique of \(r=t^2P\) edges in the new conflict graph. Two such fibers are completely joined exactly when their base edges conflict: a joining edge lifts, incident base edges have a cross edge even at different twins, and any conflict projects to equality or conflict downstairs. Thus the neighborhood of a lift contains at least \(r^2|E(X[N_X(e)])|\) edges. Divide~\eqref{eq:bj} at degree \(tP\) by \(r^2\) and let \(t\to\infty\) to get
+\begin{equation}\label{eq:asym}
+                     |E(X[N_X(e)])|\le\tfrac32P^2 .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{th:general}]
+For general \(G\), take \(D=2\Delta(\Delta-1)\). Indeed, besides the edges meeting \(uv\), at most \(2(\Delta-1)^2\) further edges reach it through a neighbor. In the bipartite case take \(D=2P-2\): the edges incident with \(N(u)\) and those incident with \(N(v)\) each number at most \(P\), and both sets contain \(uv\). The ratio of either right-hand side in~\eqref{eq:bj} or~\eqref{eq:asym} to its respective \(\binom D2\) is \(3/4+o(1)\). Apply Theorem~\ref{th:priority} first with \(\sigma=1/5\), giving \(2\varepsilon=1/102{,}400{,}000\). In both cases the deficit in \(D\) from \(2\Delta^2\) or \(2P\) absorbs the ceiling, since \(2(1-\varepsilon)>1\). For the limiting bounds apply the theorem for each fixed \(\sigma<1/4\), then let \(\sigma\uparrow1/4\). The limiting saving is \(2(1/4)^5/65536=2^{-25}\).
+\end{proof}
+
+\section{What can be gained from a single hard-core reply?}\label{sec:hc}
+A reference law that samples only the offered subgraph has no early clocks. Its advantage is that after exposing the exterior of a vertex the distribution inside its neighborhood has an explicit partition function. We specify the certificate, since the two lower bounds below depend on its initialization as well as its choice of potential.
+
+On the subgraph of a conflict graph \(H\) induced by an offer, draw an independent set \(I\) with probability proportional to \(\lambda^{|I|}\), for common fugacity \(\lambda>0\). For a marked \(v\), condition on \(I\setminus N_H[v]\) and let \(J\) be the graph on its offered neighbors unblocked by that exterior. Put \(Z_J(z)=\sum_{K}z^{|K|}\), summing over independent sets of \(J\) including the empty set. For \(\theta>0\),
+\begin{equation}\label{eq:gibbs}
+ R(J)=\E\big[\ind_{\{v\notin I\}}\ee^{-\theta |I\cap N(v)|}
+                    \mid I\setminus N[v]\big]
+     =\frac{Z_J(\lambda\ee^{-\theta})}{\lambda+Z_J(\lambda)} .
+\end{equation}
+The interior selecting \(v\) has weight \(\lambda\). All other interiors are independent sets of \(J\). Lister can realize every induced \(J\subseteq H[N(v)]\) by offering just \(v\) and those neighbors.
+
+The \emph{uniform scalar certificate} chooses \(\lambda,\theta\) and \(0<M<1\) with \(R(J)\le M\) throughout. For living degree \(d_v\) and \(h_v\) remaining marks it uses \(x_v=\exp(\theta d_v)M^{h_v}\). With \(\Delta(H)\le D\) its initialization is
+\begin{equation}\label{eq:init}
+     k(-\ln M)\ge\theta D+g,\qquad g=\ln\big(4(D^2+1)\big).
+\end{equation}
+We justify this certificate before using it. Positive-activity spins at large distances may be correlated, so revealing individual independent bits as in Section~\ref{sec:priority} would require a different representation of the reply.
+
+\begin{lemma}[Conditional Shearer transfer {\cite{online}}]\label{le:conditional}
+Let \(x\in\hc_K\) for a finite graph \(K\). Suppose a random nonnegative vector \(Y\) with finite support satisfies
+\(\E[Y_v\mid (Y_w)_{w\notin N_K[v]}]\le x_v\) for every \(v\). Then some supported outcome belongs to \(\hc_K\).
+\end{lemma}
+\begin{proof}
+Set \(F_S(y)=Q_S(y)\) if \(Q_T(y)>0\) for every \(T\subseteq S\), and \(F_S(y)=0\) otherwise. Write \(F_\varnothing=1\).
+For \(v\in S\), \(B=S\setminus N_K[v]\), deletion with clipping gives
+\[
+                 F_S(y)=[F_{S-v}(y)-y_vF_B(y)]_+ .
+\]
+If \(S-v\) has failed, both sides vanish. Otherwise increase \(y_v\) from zero. Until a first induced zero, \(Q_S\) decreases with fixed slope \(-Q_B<0\). At that first zero all induced polynomials are nonnegative, so the zero propagates to \(S\) by deletion. Past this point \(Q_S\le0\), proving the formula including its boundary.
+
+Let \(P_S=\E F_S(Y)\). Since \(F_B(Y)\) depends only on coordinates outside \(N_K[v]\), the drift assumption gives \(P_S\ge P_{S-v}-x_vP_B\). Inductively
+\[
+              \frac{P_S}{P_{S-v}}\ \ge\
+              \frac{Q_S(x)}{Q_{S-v}(x)}>0 .
+\]
+Indeed, adjoining the vertices of \((S-v)\setminus B\) one at a time and multiplying smaller-set ratios gives \(P_{S-v}/P_B\ge Q_{S-v}(x)/Q_B(x)\). The assertion follows by substitution and deletion, starting with \(P_\varnothing=1\). In particular \(P_{V(K)}>0\), as required.
+\end{proof}
+
+Use \(K=H^2\), of degree at most \(D^2\). Condition~\eqref{eq:init} initializes its strict region. For a marked vertex take provisional risk \(Y_v=x_v\ind_{\{v\notin I\}}\exp(-\theta|N(v)\cap I|)/M\), and set \(Y_v=x_v\) for an unmarked vertex. The exterior spins at \(v\) determine every provisional risk outside \(N_K[v]\). Hence~\eqref{eq:gibbs} and the tower property give the conditional drift of Lemma~\ref{le:conditional}. Actual risks only decrease from the chosen vector, including at unmarked vertices whose neighbors were painted. At exhaustion a living vertex would have risk at least one. This proves the certificate under adaptive play.
+
+\begin{proposition}[Clique barrier]\label{pr:clique}
+If an available neighborhood clique has size \(m=\Omega(D)\), then~\eqref{eq:gibbs}--\eqref{eq:init} cannot certify \(k\le D\) for all sufficiently large \(D\). The integer threshold \(D+1\) is attainable by this certificate. On suitable bipartite twin blow-ups the obstruction at \(D\) persists for arbitrary reply laws with the same uniform scalar budget. On the two complete bipartite blocks described below, adding a multiple of the living neighborhood clique number to the exponent also fails as a uniform improvement.
+\end{proposition}
+\begin{proof}
+For \(J=K_m\) and \(z=\ee^{-\theta}\),
+\[
+ R(K_m)=\frac{1+m\lambda z}{1+(m+1)\lambda}\ge z\frac{m}{m+1}.
+\]
+At \(k\le D\) the left side of~\eqref{eq:init} is at most \(\theta D+D\ln(1+1/m)<\theta D+g\) for large \(D\). Conversely every nonempty term of \(Z_J(\lambda z)\) is at most \(z\) times its counterpart in \(Z_J(\lambda)\). Thus \(R(J)\le z+1/\lambda\) uniformly. Choosing \(\lambda=\ee^{2\theta}\), and then \(\theta\) large enough at fixed \(D\), satisfies~\eqref{eq:init} with \(k=D+1\).
+
+For the law-independent assertion start with a \(d\)-regular bipartite graph of girth at least six. Such graphs exist for unbounded \(d\), for instance the incidence graphs of finite projective planes of prime order \(d-1\). Its conflict graph is regular of degree \(2d(d-1)\), since the branches at an edge have no repeated distal edge. After taking \(t\) twins at each vertex, every conflict vertex becomes a clique of size \(r=t^2\), by the fiber argument of Section~\ref{sec:geometry}. The actual degree is \(D=(2d(d-1)+1)r-1\). Offer one fiber. Some member has selection probability at most \(1/r\) under any legal law, including any nonuniform Gibbs law. Its unconditioned miss moment is at least \((1-1/r)\ee^{-\theta}\). At fixed \(d\), \(D\ln(r/(r-1))\) stays bounded as \(t\to\infty\), whereas \(g\to\infty\). Conditional drift would imply this same marginal drift. The quotient \(D/(dt)^2\) approaches two by first increasing \(t\), then \(d\).
+
+Finally join two disjoint copies of \(K_{\Delta,\Delta-1}\) by an edge \(uv\) between vertices of their larger parts. Write \(s=\Delta(\Delta-1)\), with \(\Delta\ge3\). The root \(uv\) has degree \(d=2s\) in the conflict graph. Each block is an \(s\)-clique in its neighborhood. Cross conflicts occur only between edges incident to \(u\) and edges incident to \(v\), so a mixed clique has size at most \(2(\Delta-1)<s\). Consider the risk \(\exp(\theta d_v+\phi\omega_v)M^{h_v}\), where \(\omega_v\) is the living neighborhood clique number. Use the same initialization with \(\theta d+\phi\omega_v\) replacing \(\theta D\) at the root and \(g=\ln(4(d^2+1))\). Offer the root and all of the left block.
+
+If \(\phi\ge0\), removing one left neighbor preserves \(\omega_v=s\), while the initial exponent is at least \(\theta d\). The clique calculation rules out \(k\le d\). For \(\phi<0\) use the same graph with one distal right edge deleted. The remaining right edges still form a clique: each disjoint pair had two possible cross edges before deletion. Now \(d=2s-1\) and every single left removal decreases \(\omega_v\) from \(s\) to \(s-1\). The effective attenuation is \(\exp(-(\theta+\phi))\), and \(\theta d+\phi s\ge(\theta+\phi)d\). When \(\theta+\phi\ge0\) the same clique inequality again rules out \(k\le d\). When \(\theta+\phi<0\), an exhausted vertex with a nonempty clique as its living neighborhood has risk \(\exp((\theta+\phi)d_v)<1\), so the singleton exhaustion test itself fails.
+\end{proof}
+
+\section{Biclique-free hosts and the tree obstruction}\label{sec:excluded}
+\step{Four-cycles}
+Fix \(e=uv\), let \(A_0=N_G(u)\cup N_G(v)\), and take any induced \(J\subseteq X[N_X(e)]\). Every edge represented in \(J\) touches \(A_0\). If \(G\) is \(C_4\)-free, each \(z\ne u,v\) has at most two neighbors in \(A_0\), because any two distinct vertices have at most one common neighbor. There are at most \(2\Delta\) edges incident to \(u\) or \(v\). For any other \(xy\) represented in \(J\), the set \(N(x)\cup N(y)\) meets \(A_0\) in at most four vertices. These account for at most \(4\Delta\) competing edges. Each of at most \(2\Delta\) vertices outside \(A_0\) accounts for at most two edges meeting \(A_0\). Thus every noncentral vertex has degree at most \(8\Delta\) in \(J\), and \(J\) has \(O(\Delta^3)\) edges even with all central vertices present.
+
+For the first assertion of Theorem~\ref{th:biclique} put \(D=2\Delta(\Delta-1)\), \(\ell=\ln\Delta\), and
+\[
+        \lambda=\frac1{\Delta\ell^2},\qquad
+        \theta=\frac{\ell^2}{\Delta^2},\qquad
+        L=\ln(\lambda/\theta)-2\ln\ell=\ell-6\ln\ell .
+\]
+Write \(m=|V(J)|\). If \(m\lambda\le L\), then \(Z_J(\lambda)\le(1+\lambda)^m\le\ee^L\).
+The probability of painting \(e\) is at least \(\lambda/(\lambda+\ee^L)=(1+o(1))\theta\ell^2\).
+Since \(R(J)\) is at most the probability of a miss, this gives \(-\ln R(J)\ge(1-o(1))\theta\ell\).
+
+Suppose \(m\lambda>L\). For \(\lambda\ee^{-\theta}\le w\le\lambda\) let \(q=w/(1+w)\). At fugacity \(w\), a vertex has occupancy probability \(q\) times the probability that all its neighbors are empty, and hence at most \(q\). At the noncentral vertices a union bound gives
+\[
+           \E_w|I|\ \ge (m-2\Delta)q(1-8\Delta q)
+                          \ \ge (1-o(1))\ell .
+\]
+Indeed \(q/\lambda\to1\) uniformly, \(2\Delta q=o(1)\), and \(L/\ell\to1\). Integrating \(d\ln Z_J(w)/d\ln w=\E_w|I|\) over this interval yields \(-\ln R(J)\ge(1-o(1))\theta\ell\) in this case too. For each fixed \(\eta>0\), \(k=\lceil(1+\eta)D/\ell\rceil\) now pays~\eqref{eq:init}, since \(\theta D\sim2\ell^2\) and \(g=O(\ell)\). Let \(\eta\downarrow0\).
+
+\step{A fixed excluded biclique}
+Let \(T=N_X(e)\) and \(w_z\) be the number of edges in \(T\) incident with the host vertex \(z\). Then \(w_z\le\Delta\), \(\sum_z w_z\le4\Delta^2\), and \(w_z\le k_z=|N(z)\cap A_0|\) outside \(A_0\). In a \(K_{t,t}\)-free graph any \(t\) vertices have at most \(t-1\) common neighbors. Consequently
+\[
+      \sum_{z\notin A_0}\binom{k_z}{t}\le(t-1)\binom{|A_0|}{t}.
+\]
+There are \(O_t(\Delta)\) vertices with \(w_z>\Delta^{1-1/t}\), including those in \(A_0\) that meet this threshold. Their induced subgraph has \(O_t(\Delta^{2-1/t})\) edges: for any \(n\)-vertex subgraph, sum \(\binom{d(z)}t\) over its vertices to get at most \((t-1)\binom nt\), and use convexity on the integers to bound its average degree by \(O_t(n^{1-1/t})\).
+
+Pairs in \(T\) sharing a vertex number at most \(\sum_z w_z^2=O(\Delta^3)\). Pairs with a joining edge number at most \(\sum_{xy\in E(G)}w_xw_y\). Edges between two vertices above the threshold contribute \(O_t(\Delta^{4-1/t})\). Orient each remaining edge towards an end below or at the threshold and sum at its tail. Their contribution is at most \(\Delta^{1-1/t}\Delta\sum_z w_z\). We have proved
+\begin{equation}\label{eq:tri}
+                  |E(X[N_X(e)])|=O_t(\Delta^{4-1/t}).
+\end{equation}
+
+For completeness we carry out the polynomial-sparsity hard-core estimate of~\cite{online}. Choose a sufficiently small constant \(c_t>0\), and put \(f=c_t\Delta^{1/t}\), so \(|E(J)|\le D^2/f\) by~\eqref{eq:tri}. Use \(\lambda=\sqrt f/(8D)\), \(\theta=f^{1/3}/D\). If \(m\lambda\le(\ln f)/12\), then \(Z_J(\lambda)\le f^{1/12}\) and the probability of painting \(e\) is at least \(\lambda/(2f^{1/12})\gg\theta\ln f\).
+
+Otherwise, for \(w,q\) in the same integration interval as above, let \(j=|E(J)|\). Then \(jq^2\le1/64\). Retaining independent Bernoulli-\(q\) vertices conditional on spanning no edge gives the hard-core law. Conditional on retaining \(x\) before this conditioning, the probability of spanning an edge is at most \(jq^2+d_J(x)q\). The unconditional probability of spanning no edge is at most one, so the conditional occupancy of \(x\) in the hard-core law is at least \(q(1-jq^2-d_J(x)q)\). Summing gives
+\[
+                  \E_w|I|\ge(1-jq^2)mq-2jq^2=\Omega(\ln f).
+\]
+Here \(q/\lambda\to1\). Integration yields \(-\ln R(J)=\Omega(\theta\ln f)\) in both cases. Since \(\theta D=f^{1/3}\gg\ln D\), condition~\eqref{eq:init} holds with \(k=O(D/\ln f)=O_t(\Delta^2/\ln\Delta)\). This completes the proof of Theorem~\ref{th:biclique}.\hfill\(\square\)
+
+\begin{proposition}[Tree barrier]\label{pr:tree}
+For all sufficiently large \(\Delta\) there is a tree of maximum degree \(\Delta\) on which every uniform scalar certificate~\eqref{eq:gibbs}--\eqref{eq:init} requires
+\[
+ k\ge\frac{D}{3+\ln(D/(\Delta-1))}
+       =(2-o(1))\frac{\Delta^2}{\ln\Delta},
+       \qquad D=2\Delta(\Delta-1).
+\]
+\end{proposition}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small,vd/.style={circle,fill=ink,inner sep=1.7pt},
+  group/.style={rounded corners=3pt,draw=teal!65,fill=teal!5},edge/.style={draw=ink,line width=.65pt}]
+\node[anchor=west] at (0,3.18) {\textbf{(a)}\quad Branches at a tree edge};
+\node[anchor=west] at (7.10,3.18) {\textbf{(b)}\quad A balanced edge fiber};
+\draw[ink!30] (6.78,.05)--(6.78,2.88);
+\foreach \yy in {.65,2.05}{
+ \draw[group] (.15,\yy-.47) rectangle (2.39,\yy+.47);
+ \node[vd] (x\yy) at (2.09,\yy) {};
+ \foreach \dy in {-.26,0,.26}{
+  \draw[edge] (2.09,\yy)--(1.22,\yy+\dy);
+  \node[vd] at (1.22,\yy+\dy) {};
+ }
+ \node at (.68,\yy) {\(K_m\)};
+ \draw[edge] (2.09,\yy)--(3.62,1.36);
+}
+\node at (2.09,1.36) {\(\vdots\)};
+\node[vd,label=above:\(u\)] at (3.62,1.36) {};
+\draw[ink,line width=1.25pt] (3.62,1.36)--(5.08,1.36);
+\node[vd,label=above:\(v\)] at (5.08,1.36) {};
+\draw[edge] (5.08,1.36)--(5.60,1.78) (5.08,1.36)--(5.60,.94);
+\node at (5.87,1.36) {\(\cdots\)};
+\node[anchor=north] at (3.24,-.03) {\(j\) offered branches give \(Z(w)=(1+mw)^j\)};
+\draw[group] (8.1,.50) rectangle (8.86,2.37);
+\draw[group] (11.59,.50) rectangle (12.35,2.37);
+\foreach \ya in {.81,1.43,2.05}{
+ \foreach \yb in {.81,1.43,2.05}{
+   \draw[ink!55,line width=.48pt] (8.48,\ya)--(11.97,\yb);
+ }
+}
+\foreach \y in {.81,1.43,2.05}{
+ \node[vd] at (8.48,\y) {};
+ \node[vd] at (11.97,\y) {};
+}
+\node at (8.48,2.65) {\(t\Delta_A\) twins};
+\node at (11.97,2.65) {\(t\Delta_B\) twins};
+\node[anchor=north] at (10.27,-.03) {\(r=t^2\Delta_A\Delta_B\) mutually conflicting edges};
+\end{tikzpicture}
+\caption{Two neighborhoods used in different ways. In (a) each box encloses distal host edges that form a clique of size \(m=\Delta-1\) in the conflict graph. Edges in different boxes are compatible. In (b) the lines represent a complete bipartite replacement of one edge. A conflict between two base edges gives all \(r^2\) cross conflicts between their fibers.}\label{fig:hosts}
+\end{figure}
+
+\begin{proof}
+Give both ends of a central tree edge degree \(\Delta\), and attach \(m=\Delta-1\) new leaves to each of their other neighbors. The central conflict degree is exactly \(D\). The distal edges in a branch on one side form \(K_m\) and different branches on that side are anticomplete. Offer the root edge with \(j\) full branches, \(0\le j\le m\), as in Figure~\ref{fig:hosts}(a).
+
+Set \(w=m\lambda\), \(T=\theta+g/D\), and choose the least \(j\ge0\) with \((1+w)^j\ge\lambda/T\). Such a \(j\le m\) exists, since \((1+m\lambda)^m\ge1+m^2\lambda\) and \(m^2T\ge1\) for large \(\Delta\). At that offer \(Z=(1+w)^j\), so the negative logarithm of the miss probability \(Z/(\lambda+Z)\) is at most \(T\). Conditional on a miss, the mean number of selected neighbors is \(jw/(1+w)\). Jensen's inequality for the exponential gives
+\[
+ -\ln R(J)\le T+\theta\frac{jw}{1+w}
+             \le T\big[3+\ln_+(1/(mT))\big],
+       \qquad \ln_+z=\max\{0,\ln z\}.
+\]
+For the second inequality, \(j\le1+\ln_+(\lambda/T)/\ln(1+w)\). Split \(\ln_+(\lambda/T)\le\ln_+ w+\ln_+(1/(mT))\), and use \(\ln_+w\le\ln(1+w)\) and \(w/[(1+w)\ln(1+w)]\le1\). Finally \(T\ge1/D\) and \(M\ge R(J)\), while~\eqref{eq:init} requires \(k(-\ln M)\ge DT\). This proves the lower bound. It matches Theorem~\ref{th:biclique} for this certificate. In fact trees are \((2\Delta-1)\)-strong-edge-paintable. Process offered edges greedily in order of increasing depth from a root. For a parent--child edge, each earlier conflicting edge meets the parent or the grandparent, giving at most \(2\Delta-2\) possible blockers.
+\end{proof}
+
+\section{Turning a base matching into repeated opportunities}\label{sec:thick}
+In a twin blow-up, a selected base edge can serve any one offered member of its fiber. Different members have different offer histories, but a service of the fiber reduces the outstanding demand for all of them. A binomial lower tail keeps track of the two quantities that matter for each member.
+
+\begin{lemma}[Opportunities in a clique fiber]\label{le:fiber}
+Let a base graph \(H\) admit a random independent set with marginal at least \(p_0>0\) at every vertex. Membership of each base vertex is a function of independent random inputs. Replace base vertices by cliques of size \(r\), completely joining adjacent fibers. Form a graph on the new vertices joining pairs whose base membership tests share an input, including all pairs in a fiber. If this graph has maximum degree at most \(d\) and
+\[
+                \Prob(\bin(k,p_0)<r)\le 1/[4(d+1)],
+\]
+then the resulting graph is \(k\)-paintable.
+\end{lemma}
+\begin{proof}
+Sample a fresh independent set on the whole base after each offer. In each selected fiber containing a marked vertex, paint one such vertex in a fixed order. For a living member with \(h\) marks left and \(n\) living fiber members set
+\[
+ B(h,n)=\Prob(\bin(h,p_0)<n),\qquad
+ B(h,n)=(1-p_0)B(h-1,n)+p_0B(h-1,n-1)
+\]
+for \(h\ge1,\ n\ge1\), with \(B(h,0)=0\). At a marked vertex take the provisional next value \(B(h-1,n-1)\) on selection and \(B(h-1,n)\) otherwise. Its mean is at most \(B(h,n)\) by monotonicity in \(n\). Keep unmarked values fixed provisionally. A service elsewhere in the fiber may decrease an unmarked value, and painting a vertex removes its risk. One input affects a clique of provisional values by construction. The independent-coordinate argument of Section~\ref{sec:priority} keeps the actual vector in the strict Shearer region at each offer. Since \(B(0,n)=1\) for \(n>0\), no living vertex exhausts its marks.
+\end{proof}
+
+The fiber identity of Section~\ref{sec:geometry} gives \(L(F[I_t])^2=L(F)^2[K_{t^2}]\), where brackets denote the lexicographic product. The equality also holds for nonbipartite hosts with uniform twin multiplicities. General product bounds for paintability are studied by Keszegh and Zhu~\cite{kz}. Here the base degree alone would lose the leading coefficient. We use the following local form of a fractional induced-matching distribution.
+
+\begin{lemma}[Local matching distribution]\label{le:matching}
+For every \(0<\xi<1\) there is a radius \(R_\xi\) such that every bipartite \(F=(A,B;E)\) with maximum side degrees \(a\ge b\ge1\) has a random induced matching containing each edge with probability at least \((1-\xi)/(ab)\). Membership of \(xy\) uses only independent vertex tapes within distance \(R_\xi\) of its endpoints and deterministic host data.
+\end{lemma}
+
+For large \(a\) this is the \(K=1\) case of the bounded-radius share construction in~\cite[Theorem~2]{bip}: shares of total mass at most one at a center can be sampled using one further private uniform variable. We give the specialized proof in the appendix, together with an elementary small-degree construction. The essential point in using this sampler online is that its dependence radius is fixed before either degree or the order is chosen.
+
+\begin{proof}[Proof of Theorem~\ref{th:thick}]
+Put \(r=t^2\) and \(p_0=(1-\xi)/(ab)\). For fixed \(0<\eta<1\), take \(k=\lceil(1+\eta)r/p_0\rceil\). A binomial lower-tail estimate gives \(B(k,r)\le\exp[-\eta^2r/(2(1+\eta))]\). A tape in Lemma~\ref{le:matching} is shared only by base edges within bounded distance in \(F\). Counting the vertices in two radius-\(R_\xi\) balls and their incident edges bounds the dependency degree by \(r(2+a)^{O(R_\xi+1)}\), independently of \(|F|\). Thus \(\ln(4(d+1))\le\ln r+O_\xi(\ln(2+a))\), and \(r/\ln(2+a)\to\infty\) pays this cost. Lemma~\ref{le:fiber} gives the result by taking \(\eta,\xi\) arbitrarily small. In \(K_{b,a}[I_t]=K_{bt,at}\) all \(ab\,t^2\) edges conflict, and Lister can offer every living edge each round. The matching upper bound there is the greedy bound for a clique.
+\end{proof}
+
+\section{Further questions}\label{sec:open}
+How far below two can the general online coefficient be pushed? Even the target \(1.75\Delta^2\) would require a substantially larger saving. The early-query argument pays separately for the density of its priority set and for the activity of its trials. Allowing more than one phase would require controlling which nonedges remain useful after the earlier replies.
+
+For bipartite graphs, does \(\spaint(G)\le(1+o(1))\Delta_A\Delta_B\) hold as \(\Delta_A\Delta_B\to\infty\), without any hypothesis on twins? Lemma~\ref{le:fiber} explains the present thickness assumption: a fiber of size \(r\) supplies an exponential tail in \(r\), while the local dependence costs order \(\ln(2+a)\) in the exponent. Arbitrary bipartite graphs need not supply repeated opportunities of this kind.
+
+For \(C_4\)-free graphs, can Painter attain the offline coefficient one of Bi, Bradshaw, Dhawan and Xu~\cite{bbdx}? For general fixed \(K_{t,t}\) the same target remains open, and our upper bound has an unspecified \(t\)-dependent coefficient. Proposition~\ref{pr:tree} locates the factor-of-two gap for \(C_4\)-free graphs precisely enough to rule out closing it by tuning the two scalar hard-core parameters.
+
+\appendix
+\section{Local sampling of an induced matching}\label{sec:sampler}
+We prove Lemma~\ref{le:matching}. Vertices in \(A\) will be called centers. For any ordered bipartite auxiliary graph of center degree at most \(d_0\), give each right vertex (a \emph{token}) to its earliest adjacent center. Process centers in order. At a center forbid the slots already used by incident tokens owned earlier, and inject its owned tokens into the first available slots of a private uniform permutation of \([d_0]\), in a fixed token order. There are enough slots, since each forbidden slot has a different earlier-owned token as witness. Each slot defines an induced matching. Indeed an earlier center cannot be adjacent to a later-owned token, and a later center avoids the slot of every adjacent earlier-owned token. Conditional on the graph and order, a common relabeling of all slots preserves the distribution. Hence each owned token has probability \(1/d_0\) of occupying slot one. This is the ordered assignment underlying the fractional construction in~\cite{lyz}.
+
+Use independent continuous uniform priorities on the centers. In their interaction graph, two centers are adjacent if they share a token. If this graph has maximum degree \(J\), the probability of a strictly decreasing priority path of length \(h\) from a fixed center is at most \(J^h/(h+1)!\). Suppress the output of any center starting such a path. At a surviving center, recursive examination of earlier neighbors reconstructs its injection within \(h\) interaction steps. The recursion is closed under all earlier neighbors. The injections being reconstructed are those of the full process, including at suppressed centers. Deleting only their output preserves the induced matching and slot symmetry conditional on the priorities.
+
+\step{Bounded side degrees}
+Use all centers, with the actual \(B\)-vertices as tokens, \(d_0=a\), and \(J\le a(b-1)\). The edge \(xy\) is owned by \(x\) with probability \(1/d(y)\ge1/b\). If \(a\le a_*(\xi)\) for any fixed threshold, choose \(h=h(\xi,a_*)\) with \(J^h/(h+1)!\le\xi/b\) uniformly in this range. Conditioning first on priorities, slot symmetry now gives survival and selection probability at least \((1/b-\xi/b)/a\). Each interaction step crosses a common leaf and has host length two. This proves the lemma for bounded \(a\).
+
+\step{Large side degrees}
+We specialize the sampler of~\cite{bip} to one edge per center. Fix \(0<u<\min(1/10,\xi/7)\), and put \(\tau=\ln(1/u)\), \(p=1-u^{1/b}\), \(M=1/u\), so \(pb\le\tau\). Sample centers with probability \(p\), independently, obtaining \(U\). Join two centers in a graph \(H_0\) if their number \(c_{xv}\) of common neighbors in \(F\) is at least \(\gamma a\), with \(\gamma>0\) to be fixed. Then \(\sum_{v\ne x}c_{xv}\le a(b-1)\), so \(\Delta(H_0)\le(b-1)/\gamma\).
+
+For a leaf \(y\in B\) write \(T_y=N_F(y)\), \(S_y=T_y\cap U\). When \(S_y\ne\varnothing\) and \(H_0[S_y]\) is connected, give \(y\) weight
+\[
+            w_y=(1-p)^{-|T_y\setminus N_{H_0}[S_y]|}.
+\]
+Give it weight zero otherwise. Thus \(0\le w_y\le M\). For \(x\in S_y\), denote its component in \(H_0[S_y]\) by \(C_x(y)\). Let \(\mathcal F_x\) specify that \(x\) is sampled and fix the marks of its \(H_0\)-neighbors. For any function \(f\) on nonempty sets,
+\begin{equation}\label{eq:component}
+  \E[w_y f(S_y)\mid\mathcal F_x]=\E[f(C_x(y))\mid\mathcal F_x].
+\end{equation}
+Indeed, exposing the component \(C\) fixes the marks in \(C\) and zeros on its boundary in \(T_y\). Since \(N_{H_0}[x]\subseteq N_{H_0}[C]\), the bits of \(T_y\setminus N_{H_0}[C]\) are still free. Exactly when all are zero the weight is the reciprocal of that conditional probability. This proves~\eqref{eq:component}.
+
+Two choices of \(f\) suffice. Taking \(f(C)=1/|C|\), using \(C_x(y)\subseteq S_y\), and coupling with \(b-1\) possible competitors gives
+\[
+  \E[w_y/|S_y|\mid x\in U]\ge
+       \E\frac1{1+\bin(b-1,p)}
+       =\frac{1-(1-p)^b}{pb}=\frac{1-u}{pb}.
+\]
+The equality follows by integrating \((1-p+pz)^{b-1}\) from zero to one. Discarding \(|S_y|>L\) costs at most \(1/L\), by~\eqref{eq:component} with \(f(C)=\ind_{\{|C|>L\}}/|C|\). Taking \(f=1\) shows that the load \(W_x=\sum_{y\in N(x)}w_y\) has conditional mean \(d(x)\le a\) given \(\mathcal F_x\). Reveal the remaining bits one at a time. At \(v\notin N_{H_0}[x]\) the two conditional expectations of the load differ by at most \(Mc_{xv}\), by coupling the later bits. Summing the conditional variances of the martingale differences yields
+\[
+ \operatorname{Var}(W_x\mid\mathcal F_x)
+ \le p(1-p)M^2\sum_{v\notin N_{H_0}[x]}c_{xv}^2
+ \le\tau M^2\gamma a^2 .
+\]
+
+Put \(\alpha=u/(M\tau)\), \(L=\lceil\tau/u\rceil\), and choose \(\gamma\le \alpha u^2/(2\tau M^2)\). Conditional on \(x\in U\), the mean size of its radius-\(L\) ball in \(H_0[U]\) is at most \(V=\sum_{i=0}^L(\tau/\gamma)^i\), by counting sampled simple paths. Set \(J=\lceil2V/\alpha\rceil\). A sampled center is good if this ball has size at most \(J\) and \(W_x\le(1+u)a\). Markov's and Chebyshev's inequalities show that, conditional on \(x\in U\), the probability that \(x\) is not good is at most \(\alpha\).
+
+Keep positive-weight leaves with \(|S_y|\le L\), grouping them by their sampled set \(S_y=S\). At each good center at most \(2^J\) such sets occur, since every incident retained \(S\) is connected and lies in its radius-\(L\) ball. For each nonempty group \(Y_S\), make \(n_S=\lceil\sum_{y\in Y_S}w_y\rceil\) tokens, each adjacent to the good members of \(S\). At a good center their number is at most \((1+u)a+2^J\). For all sufficiently large \(a\) depending only on \(u\), this is at most \(d_0=\lceil(1+2u)a\rceil\le(1+3u)a\). Apply the ordered slot construction to these tokens. The center interaction degree is at most \(J\). Choose \(h=h(u)\) with \(J^h/(h+1)!\le\alpha\), and suppress outputs as above.
+
+If an unsuppressed center owns a token of group \(S\) in slot one, choose a single \(y\in Y_S\) with probability \(w_y/n_S\) for each \(y\), leaving the remaining probability idle. This uses an extra private uniform variable. An edge from another chosen center into \(Y_S\) would make it a good member of \(S\), hence adjacent to that slot-one token, contrary to the induced matching property of the slots. The resulting host edges form an induced matching.
+
+For a specified \(xy\), condition on the sampled centers. If \(x\) is good and \(y\) retained, ownership has probability \(1/|S_y\cap\{\text{good centers}\}|\ge1/|S_y|\). Requiring an unsuppressed owner subtracts at most \(\alpha\). Given priorities with ownership and survival, one of the group's tokens uses slot one with probability \(n_S/d_0\) by symmetry and disjointness. Its chance of serving \(y\) is then \(w_y/n_S\). The group size cancels. Losing the focal center to the good-center test and to suppression costs at most \(M\alpha\) each in the reciprocal expectation, since \(w_y\le M\). Multiplying by the sampling probability of \(x\) yields
+\[
+ \Prob(xy\text{ chosen})\ge
+  \frac{p}{d_0}\left(\frac{1-u}{pb}-\frac1L-2M\alpha\right)
+  \ge \frac{1-4u}{(1+3u)ab}\ge\frac{1-\xi}{ab}.
+\]
+Finally, each interaction step has host length two. At a visited center the group weights and multiplicities use its incident leaves and their neighbors. Testing co-owners for goodness reads loads within distance two and sampled balls within distance \(2L\) of those centers. Thus distance \(2h+2L+12\) suffices for the entire membership test, including ownership at the boundary of the explored predecessor set. The finitely bounded range of \(a\) below the chosen threshold is covered by the first construction. This proves Lemma~\ref{le:matching}.\hfill\(\square\)
+
+\section*{Finite checks}
+The accompanying Python verifier checks the local projection and both rounding laws on finite examples. On four priority vertices it enumerates all \(1{,}024\) graph--offer pairs. A three-neighbor Bellman game with one exterior blocker has root value \(249625/262144\). In a separate five-vertex game all \(3{,}514\) witnessed losses at nonpriority vertices satisfy~\eqref{eq:bad}. On \(K_{3,2}\) the two protected vertices each start at risk \(319/729\). Here the strict region is simply \(x_1+x_2<1\), and a reply minimizing the total provisional risk survives every offer in all \(1{,}439\) reachable states. The script also tests clipped deletion, the exterior-law identity~\eqref{eq:gibbs}, the clique and tree constructions, the four-cycle witness count, the fiber counts and the binomial recursion. The asymptotic bounds and the simultaneous strategies for arbitrary finite graphs follow from the analytic proofs.
+
+\section*{Author contributions and use of AI}
+Qian Peng and Peiwei Wu conceived the research program, posed the online strong edge-coloring problems, directed the proof strategy, and take responsibility for the content of the paper. AI assistants (Codex and Antigravity) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt plus .5pt}
+\bibitem{bbdx} R. Bi, P. Bradshaw, A. Dhawan and J. Xu,
+The strong chromatic index of \(K_{t,t}\)-free graphs. \arx{2603.15207} (2026).
+
+\bibitem{bz} P. Bradshaw and J. A. Zeng,
+Paintability of \(r\)-chromatic graphs. \pub{10.1016/j.disc.2025.114558}{\emph{Discrete Math.} \textbf{348} (2025), no.~10, 114558}. \arx{2403.11888v4}.
+
+\bibitem{bqm} R. A. Brualdi and J. J. Quinn Massey,
+Incidence and strong edge colorings of graphs. \pub{10.1016/0012-365X(93)90286-3}{\emph{Discrete Math.} \textbf{122} (1993), nos.~1--3, 51--58}.
+
+\bibitem{bj} H. Bruhn and F. Joos,
+A stronger bound for the strong chromatic index. \pub{10.1017/S0963548317000244}{\emph{Combin. Probab. Comput.} \textbf{27} (2018), no.~1, 21--43}.
+
+\bibitem{davey} E. Davey, E. Hurley, R. de Joannis de Verclos, R. J. Kang and J. Volec,
+Strong edge-colouring via local flag algebras. \arx{2607.17421} (2026).
+
+\bibitem{erdos} P. Erd\H{o}s,
+Problems and results in combinatorial analysis and graph theory.
+\pub{10.1016/0012-365X(88)90196-3}{\emph{Discrete Math.} \textbf{72} (1988), nos.~1--3, 81--92}.
+
+\bibitem{fgst89} R. J. Faudree, A. Gy\'arf\'as, R. H. Schelp and Zs. Tuza,
+Induced matchings in bipartite graphs.
+\pub{10.1016/0012-365X(89)90163-5}{\emph{Discrete Math.} \textbf{78} (1989), nos.~1--2, 83--87}.
+
+\bibitem{fgst90} R. J. Faudree, R. H. Schelp, A. Gy\'arf\'as and Zs. Tuza,
+The strong chromatic index of graphs.
+\href{https://users.renyi.hu/~gyarfas/Cikkek/52_FaudreeSchelpGyarfasTuza_TheStrongChromaticIindexOfGraphs.pdf}{\emph{Ars Combin.} \textbf{29B} (1990), 205--211}.
+
+\bibitem{hsv} N. J. A. Harvey, P. Srivastava and J. Vondr\'ak,
+Computing the independence polynomial: from the tree threshold down to the roots.
+In \pub{10.1137/1.9781611975031.102}{\emph{Proceedings of the Twenty-Ninth Annual ACM--SIAM Symposium on Discrete Algorithms}}, SIAM, 2018, 1557--1576.
+
+\bibitem{hks} J. Hladk\'y, D. Kr\'al' and U. Schauz,
+Brooks' theorem via the Alon--Tarsi theorem.
+\pub{10.1016/j.disc.2010.07.019}{\emph{Discrete Math.} \textbf{310} (2010), no.~23, 3426--3428}.
+
+\bibitem{hjk} E. Hurley, R. de Joannis de Verclos and R. J. Kang,
+An improved procedure for colouring graphs of bounded local density.
+\pub{10.19086/aic.2022.7}{\emph{Adv. Comb.} (2022), Paper No.~7, 33 pp.}
+
+\bibitem{kang} R. J. Kang,
+Halfway to the Erd\H{o}s--Ne\v{s}et\v{r}il conjecture? \href{https://doi.org/10.5281/zenodo.24545027}{Zenodo, November 26, 2026, doi:10.5281/\allowbreak zenodo.24545027}.
+
+\bibitem{kz} B. Keszegh and X. Zhu,
+Choosability and paintability of the lexicographic product of graphs.
+\href{https://arxiv.org/abs/1502.03977}{\emph{Discrete Appl. Math.} \textbf{223} (2017), 84--90}.
+
+\bibitem{lqys} Z. Lu, C. Qiao, Q. Ying and H. Song,
+The proof of the Faudree--Gy\'arf\'as--Schelp--Tuza conjecture. \arx{2611.38638} (2026).
+
+\bibitem{lyz} R. Luo, G. Yu and X. Zhou,
+The Brualdi--Quinn conjecture on strong edge-coloring holds fractionally and asymptotically. \arx{2611.10883} (2026).
+
+\bibitem{mahdian} M. Mahdian,
+The strong chromatic index of \(C_4\)-free graphs.
+\href{https://doi.org/10.1002/1098-2418(200010/12)17:3/4\%3C357::AID-RSA9\%3E3.0.CO;2-Y}{\emph{Random Structures Algorithms} \textbf{17} (2000), nos.~3--4, 357--375}.
+
+\bibitem{mr} M. Molloy and B. Reed,
+A bound on the strong chromatic index of a graph.
+\pub{10.1006/jctb.1997.1724}{\emph{J. Combin. Theory Ser. B} \textbf{69} (1997), no.~2, 103--109}.
+
+\bibitem{online} Q. Peng and P. Wu,
+Online list coloring of triangle-free, clique-free, and locally sparse graphs.
+Zenodo, December 10, 2026. \doi{10.5281/zenodo.25018802}.
+
+\bibitem{bip} Q. Peng and P. Wu,
+Sharp asymptotic list strong edge coloring of bipartite graphs.
+Zenodo, December 10, 2026. \doi{10.5281/zenodo.25020035}.
+
+\bibitem{reed} Q. Peng and P. Wu,
+Online list coloring of locally sparse graphs and orientation barriers for Reed-type bounds.
+Zenodo, December 10, 2026. \doi{10.5281/zenodo.25020049}.
+
+\bibitem{schauz} U. Schauz, Mr. Paint and Mrs. Correct.
+\pub{10.37236/166}{\emph{Electron. J. Combin.} \textbf{16} (2009), no.~1, R77}.
+
+\bibitem{ss} A. D. Scott and A. D. Sokal,
+The repulsive lattice gas, the independent-set polynomial, and the Lov\'asz local lemma.
+\pub{10.1007/s10955-004-2055-4}{\emph{J. Stat. Phys.} \textbf{118} (2005), nos.~5--6, 1151--1261}.
+
+\bibitem{shearer} J. B. Shearer, On a problem of Spencer.
+\pub{10.1007/BF02579368}{\emph{Combinatorica} \textbf{5} (1985), no.~3, 241--245}.
+
+\bibitem{wang} R. Wang, Strong edge coloring via random star forests. \arx{2612.02357} (2026).
+
+\bibitem{zhu} X. Zhu, On-line list colouring of graphs.
+\pub{10.37236/216}{\emph{Electron. J. Combin.} \textbf{16} (2009), no.~1, R127}.
+\end{thebibliography}
+\end{document}

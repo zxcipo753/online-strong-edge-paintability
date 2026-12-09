@@ -1,0 +1,16 @@
+{
+  "title": "Online strong edge coloring of graphs",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "publication_date": "2026-12-10",
+  "version": "1.0.0",
+  "creators": [
+    {"name": "Peng, Qian", "orcid": "0009-0009-2486-2485", "affiliations": []},
+    {"name": "Wu, Peiwei", "orcid": "0009-0008-3096-1669", "affiliations": []}
+  ],
+  "description": "<p>For every simple graph of sufficiently large maximum degree Δ, the strong edge paint number is at most (2 − 1/102400000)Δ². On bipartite graphs the same bound holds with Δ² replaced by the side-degree product P, uniformly in the ratio of the degrees. Both limiting coefficients are at most 2 − 2⁻²⁵. A priority set and a local painting game bound the paint number by ⌈(1 − σ⁵/65536)D⌉ when each neighborhood spans at most (1 − σ)D(D − 1)/2 edges.</p><p>For C₄-free graphs the online bound is (2 + o(1))Δ²/ln Δ. For each fixed t, excluding K(t,t) gives order O_t(Δ²/ln Δ). Neighborhood cliques obstruct a common scalar hard-core certificate at the maximum-degree budget, and disjoint branch cliques in a tree make the coefficient two optimal for that certificate.</p><p>For a bipartite base with side maximum degrees a ≥ b ≥ 1, replacing every vertex by t independent twins gives strong edge paint number at most (1 + o(1))abt² as t²/ln(2 + a) tends to infinity. Complete bipartite graphs attain the leading coefficient.</p>",
+  "keywords": ["strong edge coloring", "paintability", "induced matching", "bipartite graph", "hard-core model"],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "language": "eng"
+}
